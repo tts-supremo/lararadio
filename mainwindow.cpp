@@ -453,7 +453,6 @@ void MainWindow::init()
     // Tab navigation: follow a logical order through the main regions.
     // Read-only displays leave the focus chain, and the cart wall buttons
     // behave as a single stop navigated with the arrow keys.
-    ui->current_audio->setFocusPolicy(Qt::NoFocus);
     ui->next_audio->setFocusPolicy(Qt::NoFocus);
     ui->remain_time->setFocusPolicy(Qt::NoFocus);
     ui->over_at_time->setFocusPolicy(Qt::NoFocus);
@@ -3165,9 +3164,9 @@ void MainWindow::updateAudioList(bool jump)
 
     // Guard: playlist can be empty (e.g. cleared/removed while playing)
     if (!playlist.empty() && current_play >= 0 && current_play < (int)playlist.size())
-        ui->current_audio->setText( "<p align='center'>"+playlist[ current_play ].name+"</p>" );
+        ui->seeker->setTrackName(playlist[current_play].name);
     else
-        ui->current_audio->setText( "<p align='center'></p>" );
+        ui->seeker->setTrackName(QString());
 
     if(!playlist.empty() && playlist.size()>current_play){
         if (!jump) {

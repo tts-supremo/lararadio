@@ -151,9 +151,9 @@ Quando o foco está em um botão, `Espaço` e `Enter` acionam **aquele botão** 
 
 ## Barra de progresso
 
-- A faixa em reprodução tem uma barra segmentada no topo, no estilo dos medidores de VU: o trecho já percorrido fica em verde aceso e o restante em verde apagado, com os tempos decorrido e total nas pontas.
+- A faixa em reprodução tem uma barra segmentada na região **NO AR — Reproduzindo agora**, no estilo dos medidores de VU, que também mostra o nome da faixa: o restante fica em verde claro, o trecho percorrido em amarelo e os últimos segundos (10% da duração, entre 5 e 30 s) em vermelho, com os tempos decorrido e total nas pontas.
 - Clique ou arraste para buscar uma posição; as setas andam 1 segundo, Page Up/Down andam 10 segundos e Home/End vão ao início e ao fim.
-- A barra tem foco visível, nome acessível **Progresso da faixa** e descrição com os tempos (por exemplo, “01:00 de 04:00”). Sem mídia, fica toda apagada e mostra `--:--`.
+- A barra tem foco visível, nome acessível **Progresso da faixa** e descrição com o nome da faixa e os tempos (por exemplo, “Noite de Verão. 01:00 de 04:00”). Sem mídia, fica toda em verde escuro e mostra `--:--`.
 
 ---
 
@@ -166,7 +166,7 @@ Quando o foco está em um botão, `Espaço` e `Enter` acionam **aquele botão** 
 - As cartucheiras são anunciadas como **Cartucheira 1** … **Cartucheira 10**.
 - Os medidores de VU são identificados por canal (esquerdo/direito).
 - No diálogo de **Configurações**, os campos de caminho e de tempo têm nome acessível, os botões de pasta são anunciados pela função e os rótulos estão associados aos campos (`buddy`). A opção **Incluir microfone** e o campo **Dispositivo** também têm nome e descrição acessíveis; o seletor de dispositivo é desabilitado quando não há entrada de áudio. Os botões de pasta usam o ícone empacotado (não dependem do tema do sistema), mostram foco visível e abrem o seletor com `Enter` ou `Espaço`.
-- A barra de progresso é anunciada como slider e sua descrição informa os tempos (por exemplo, “01:00 de 04:00”).
+- A barra de progresso é anunciada como slider e sua descrição informa o nome da faixa e os tempos (por exemplo, “Noite de Verão. 01:00 de 04:00”).
 - A ordem de foco do `Tab` é lógica e os displays somente-leitura ficam fora da navegação.
 
 ---

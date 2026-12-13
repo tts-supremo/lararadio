@@ -112,37 +112,6 @@
     <property name="title">
      <string>NO AR - Reproduzindo agora</string>
     </property>
-    <widget class="QTextBrowser" name="current_audio">
-     <property name="geometry">
-      <rect>
-       <x>10</x>
-       <y>30</y>
-       <width>441</width>
-       <height>51</height>
-      </rect>
-     </property>
-     <property name="accessibleName">
-      <string>Faixa atual</string>
-     </property>
-     <property name="accessibleDescription">
-      <string>Nome da faixa que está sendo reproduzida.</string>
-     </property>
-     <property name="font">
-      <font>
-       <pointsize>13</pointsize>
-       <bold>true</bold>
-      </font>
-     </property>
-     <property name="styleSheet">
-      <string notr="true"/>
-     </property>
-     <property name="verticalScrollBarPolicy">
-      <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
-     </property>
-     <property name="horizontalScrollBarPolicy">
-      <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
-     </property>
-    </widget>
     <widget class="QTextBrowser" name="remain_time">
      <property name="geometry">
       <rect>
@@ -344,6 +313,39 @@ li.checked::marker { content: &quot;\2612&quot;; }
       <string>-15</string>
      </property>
     </widget>
+    <widget class="SeekBar" name="seeker">
+     <property name="geometry">
+      <rect>
+       <x>10</x>
+       <y>30</y>
+       <width>441</width>
+       <height>51</height>
+      </rect>
+     </property>
+     <property name="font">
+      <font>
+       <pointsize>8</pointsize>
+      </font>
+     </property>
+     <property name="toolTip">
+      <string>Progresso da faixa</string>
+     </property>
+     <property name="accessibleName">
+      <string>Progresso da faixa</string>
+     </property>
+     <property name="accessibleDescription">
+      <string>Arraste ou use as setas para avançar e voltar na faixa atual.</string>
+     </property>
+     <property name="orientation">
+      <enum>Qt::Orientation::Horizontal</enum>
+     </property>
+     <property name="tickPosition">
+      <enum>QSlider::TickPosition::NoTicks</enum>
+     </property>
+     <property name="tickInterval">
+      <number>5</number>
+     </property>
+    </widget>
    </widget>
    <widget class="QGroupBox" name="groupBox_2">
     <property name="geometry">
@@ -499,39 +501,6 @@ li.checked::marker { content: &quot;\2612&quot;; }
     </property>
     <property name="text">
      <string>Versão</string>
-    </property>
-   </widget>
-   <widget class="SeekBar" name="seeker">
-    <property name="geometry">
-     <rect>
-      <x>530</x>
-      <y>116</y>
-      <width>501</width>
-      <height>58</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <pointsize>8</pointsize>
-     </font>
-    </property>
-    <property name="toolTip">
-     <string>Progresso da faixa</string>
-    </property>
-    <property name="accessibleName">
-     <string>Progresso da faixa</string>
-    </property>
-    <property name="accessibleDescription">
-     <string>Arraste ou use as setas para avançar e voltar na faixa atual.</string>
-    </property>
-    <property name="orientation">
-     <enum>Qt::Orientation::Horizontal</enum>
-    </property>
-    <property name="tickPosition">
-     <enum>QSlider::TickPosition::NoTicks</enum>
-    </property>
-    <property name="tickInterval">
-     <number>5</number>
     </property>
    </widget>
    <widget class="QSlider" name="volume_speak">

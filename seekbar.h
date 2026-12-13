@@ -17,6 +17,11 @@ public:
     // Formata uma quantidade de segundos como m:ss ou h:mm:ss.
     static QString formatTime(qint64 seconds);
 
+    // Nome da faixa exibido sobre a barra; também entra na descrição
+    // acessível e no tooltip.
+    void setTrackName(const QString &name);
+    QString trackName() const;
+
     // Recalcula a descrição acessível e o tooltip. Chamado quando o idioma
     // muda ou quando o intervalo/valor é alterado.
     void refreshTexts();
@@ -31,6 +36,8 @@ protected:
 private:
     int valueForPosition(int x) const;
     void setSeekValue(int value);
+
+    QString m_trackName;
 };
 
 #endif // SEEKBAR_H
