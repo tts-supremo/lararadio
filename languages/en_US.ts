@@ -1870,4 +1870,22 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation>Recording interrupted: the disk is almost full.</translation>
     </message>
 </context>
+<context>
+    <name>SeekBar</name>
+    <message>
+        <location filename="../seekbar.cpp" line="62"/>
+        <source>%1 de %2. Arraste ou use as setas para avançar e voltar na faixa atual.</source>
+        <translation>%1 of %2. Drag or use the arrow keys to move forward and back in the current track.</translation>
+    </message>
+    <message>
+        <location filename="../seekbar.cpp" line="64"/>
+        <source>Nenhuma faixa tocando.</source>
+        <translation>No track playing.</translation>
+    </message>
+    <message>
+        <location filename="../seekbar.cpp" line="69"/>
+        <source>%1 / %2</source>
+        <translation>%1 / %2</translation>
+    </message>
+</context>
 </TS>

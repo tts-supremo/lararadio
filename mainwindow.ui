@@ -501,14 +501,22 @@ li.checked::marker { content: &quot;\2612&quot;; }
      <string>Versão</string>
     </property>
    </widget>
-   <widget class="QSlider" name="seeker">
+   <widget class="SeekBar" name="seeker">
     <property name="geometry">
      <rect>
       <x>530</x>
-      <y>158</y>
+      <y>116</y>
       <width>501</width>
-      <height>20</height>
+      <height>58</height>
      </rect>
+    </property>
+    <property name="font">
+     <font>
+      <pointsize>8</pointsize>
+     </font>
+    </property>
+    <property name="toolTip">
+     <string>Progresso da faixa</string>
     </property>
     <property name="accessibleName">
      <string>Progresso da faixa</string>
@@ -1136,5 +1144,12 @@ QSlider::add-page:vertical {
   <include location="resources.qrc"/>
   <include location="resources.qrc"/>
  </resources>
+ <customwidgets>
+  <customwidget>
+   <class>SeekBar</class>
+   <extends>QSlider</extends>
+   <header>seekbar.h</header>
+  </customwidget>
+ </customwidgets>
  <connections/>
 </ui>

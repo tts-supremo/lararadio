@@ -259,7 +259,13 @@ void MainWindow::init()
     connect(clock,SIGNAL(updateTime(QString)),this,SLOT(updateClockLabel(QString)));
     connect(clock, &TimerClock::updateSeparateTime,this, &MainWindow::currentTimePositionClock);
 
-    connect(ui->seeker, &QSlider::sliderMoved, this, &MainWindow::seek);
+    // valueChanged cobre clique, arraste, teclado e alterações feitas por
+    // tecnologias assistivas. A atualização automática do progresso é
+    // protegida por m_updatingSeekPosition para não disparar um seek.
+    connect(ui->seeker, &QSlider::valueChanged, this, [this](int seconds) {
+        if (!m_updatingSeekPosition)
+            seek(seconds * 1000);
+    });
     // valueChanged also covers keyboard and accessibility changes, not only
     // mouse dragging (sliderMoved).
     connect(ui->volume_speak, &QSlider::valueChanged, this, [this](int value) {
@@ -943,6 +949,7 @@ void MainWindow::changeLanguage(QString lang)
 
         retranslateMenus();
         if (m_statusLabel) m_statusLabel->setAccessibleName(tr("Mensagens"));
+        if (ui && ui->seeker) ui->seeker->refreshTexts();
         for (int i = 0; i < (int)buttonHole.size(); ++i)
             buttonHole.at(i)->setBtnText(QString::number(i + 1));
 
@@ -965,6 +972,7 @@ void MainWindow::clearPlaylist()
     next_play = 0;
     playlist.clear();
     updateAudioList();
+    resetSeekBar();
     logSessionEvent("playlist_limpa");
     announce(tr("Playlist apagada."));
 }
@@ -2577,6 +2585,14 @@ void MainWindow::seek(int mseconds)
     if(audioplayer2.isPlaying()) audioplayer2.Seek(mseconds);
 }
 
+void MainWindow::resetSeekBar()
+{
+    m_updatingSeekPosition = true;
+    ui->seeker->setMaximum(0);
+    ui->seeker->setValue(0);
+    m_updatingSeekPosition = false;
+}
+
 void MainWindow::updateClockLabel(QString text_time)
 {
     ui->audio_clock->setText(text_time);
@@ -2712,14 +2728,18 @@ void MainWindow::currentTimePosition(qint64 progress, int playerid)
         if(audioplayer1.isPlaying() && audioplayer1.maxVolume>0){
             remainingDuration = audioplayer1.remainingTime();
 
-            ui->seeker->setMaximum( audioplayer1.getDuration() );
-            ui->seeker->setValue( audioplayer1.getPosition() );
+            m_updatingSeekPosition = true;
+            ui->seeker->setMaximum( int(audioplayer1.getDuration() / 1000) );
+            ui->seeker->setValue( int(audioplayer1.getPosition() / 1000) );
+            m_updatingSeekPosition = false;
         }
         if(audioplayer2.isPlaying() && audioplayer2.maxVolume>0){
             remainingDuration = audioplayer2.remainingTime();
 
-            ui->seeker->setMaximum( audioplayer2.getDuration() );
-            ui->seeker->setValue( audioplayer2.getPosition() );
+            m_updatingSeekPosition = true;
+            ui->seeker->setMaximum( int(audioplayer2.getDuration() / 1000) );
+            ui->seeker->setValue( int(audioplayer2.getPosition() / 1000) );
+            m_updatingSeekPosition = false;
         }
 
         qint64 seconds = (remainingDuration / 1000) % 60;
@@ -2846,6 +2866,7 @@ void MainWindow::stopPlaylistAtEnd()
     if (vuMeterL) vuMeterL->setLevel(currentVU_L);
     if (vuMeterR) vuMeterR->setLevel(currentVU_R);
 
+    resetSeekBar();
     updateAudioList();
     announce(tr("Fim da playlist."));
 }
@@ -2892,6 +2913,8 @@ void MainWindow::on_btn_stop_clicked()
     currentVU_R = 0;
     vuMeterL->setLevel(currentVU_L);
     vuMeterR->setLevel(currentVU_R);
+
+    resetSeekBar();
 }
 
 void MainWindow::on_btn_next_clicked()

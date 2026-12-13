@@ -153,6 +153,14 @@ When a button has focus, `Space` and `Enter` activate **that button** — the gl
 
 - Use **Session > Open recordings folder** (also available in Settings) to open the destination folder. The default folder is `~/LaraRadio/gravacoes`.
 
+## Track progress bar
+
+- The current track has a segmented bar at the top, styled like the VU meters: the played portion is bright green and the remainder is dark green, with elapsed and total times at the ends.
+- Click or drag to seek; the arrow keys move 1 second, Page Up/Down move 10 seconds, and Home/End jump to the beginning and end.
+- The bar has a visible focus ring, the accessible name **Track progress** and a description with the times (for example, “01:00 of 04:00”). With no media it stays fully dark and shows `--:--`.
+
+---
+
 ## Accessibility
 
 - Icon-only buttons have accessible names and descriptions (`accessibleName` / `accessibleDescription`), so screen readers (Orca, NVDA) announce **Play**, **Stop**, **Next track**, **Microphone** etc. instead of just "button".
@@ -162,6 +170,7 @@ When a button has focus, `Space` and `Enter` activate **that button** — the gl
 - The cart wall buttons are announced as **Cart wall 1** … **Cart wall 10**.
 - The VU meters are identified per channel (left/right).
 - In the **Settings** dialog, path and timing fields have accessible names, the folder buttons are announced by their function, and labels are associated with their fields (`buddy`). The folder buttons use the bundled icon (no dependency on the system theme), show a visible focus ring, and open the picker with `Enter` or `Space`. The **Include microphone** option and the **Device** field also have accessible names and descriptions; the device selector is disabled when no audio input is available.
+- The progress bar is announced as a slider and its description reports the times (for example, “01:00 of 04:00”).
 - The `Tab` focus order is logical and read-only displays are removed from the navigation.
 
 ---

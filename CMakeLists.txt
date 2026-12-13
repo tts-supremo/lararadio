@@ -81,6 +81,7 @@ qt_add_qml_module(appLaraRadio
         SOURCES version.h.in
         RESOURCES
         SOURCES vumeter.h vumeter.cpp
+        SOURCES seekbar.h seekbar.cpp
         SOURCES buttonhole.h buttonhole.cpp
         SOURCES sessionrecorder.h sessionrecorder.cpp
 )

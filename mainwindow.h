@@ -257,6 +257,8 @@ private:
     void restoreEdit(const EditSnapshot &snapshot);
     void updateEditActions();
 
+    void resetSeekBar();
+
     void showFileListContextMenu(QTreeView *view, const QString &type, const QPoint &pos);
     void updateActiveRegionFromFocus();
     void buildMenus();
@@ -334,6 +336,9 @@ private:
     bool repeat = true;
     bool isPlaying = false;
     bool isPaused = false;
+
+    // Evita que a atualização automática do progresso dispare um seek.
+    bool m_updatingSeekPosition = false;
 
 
     QSettings *settings;
