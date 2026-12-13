@@ -554,10 +554,17 @@ void SessionRecorder::addAudio(int source, const QAudioBuffer &buffer, float gai
                    .arg(frames)
                    .arg(reset ? 1 : 0);
     }
+    // The pending buffer is shared by every source. Growing it is enough; a
+    // resize() to a smaller size would truncate frames that another source
+    // already mixed for the same timeline range (the microphone and the music
+    // taps deliver at different chunk sizes), which punched zero gaps into the
+    // recorded audio. writePending() is the only place allowed to drop frames.
     const int oldSize = m_pending.size();
-    m_pending.resize(int(neededFrames * m_channels));
-    if (m_pending.size() > oldSize)
+    const int newSize = int(neededFrames * m_channels);
+    if (newSize > oldSize) {
+        m_pending.resize(newSize);
         std::fill(m_pending.begin() + oldSize, m_pending.end(), qint16(0));
+    }
 
     qint16 *dst = m_pending.data() + offset * m_channels;
     const float volume = qBound(0.0f, gain, 1.0f);
