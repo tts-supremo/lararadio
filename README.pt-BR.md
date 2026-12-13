@@ -87,6 +87,7 @@ cmake --build . -j$(nproc)
 | `Enter` | Reproduzir a faixa destacada na playlist; fora dela, reproduzir/retomar |
 | `P` | Pausar / retomar (alterna) |
 | `S` | Parar e posicionar na próxima faixa da playlist, pronta para `Enter` |
+| `←` / `→` (na playlist) | Retroceder / adiantar 5 segundos da faixa atual, sem mudar a seleção |
 | `N` | Próxima faixa; na última, para a playlist |
 | `R` | Iniciar / parar a gravação da sessão (alterna) |
 | `T` / `F8` | Ligar/desligar microfone |
@@ -112,7 +113,7 @@ cmake --build . -j$(nproc)
 | `F11` | Entrar / sair da tela cheia |
 | `F1` | Tutorial (já existente) |
 
-Os atalhos de reprodução também aparecem no menu **Reprodução**. Com uma faixa selecionada em Músicas ou Vinhetas, `Alt+→` faz o mesmo que o botão Adicionar e funciona mesmo com o foco na lista; `Del` remove o item selecionado na playlist ou limpa a cartucheira em foco. Na playlist, `Enter` toca a faixa destacada pelas setas, e `N` para a reprodução ao passar da última faixa, em vez de voltar para a primeira. `S` para a faixa e já seleciona a seguinte, com o foco na playlist, para o `Enter` iniciá-la.
+Os atalhos de reprodução também aparecem no menu **Reprodução**. Com uma faixa selecionada em Músicas ou Vinhetas, `Alt+→` faz o mesmo que o botão Adicionar e funciona mesmo com o foco na lista; `Del` remove o item selecionado na playlist ou limpa a cartucheira em foco. Na playlist, `Enter` toca a faixa destacada pelas setas, e `N` para a reprodução ao passar da última faixa, em vez de voltar para a primeira. `S` para a faixa e já seleciona a seguinte, com o foco na playlist, para o `Enter` iniciá-la. Ainda na playlist, `←` e `→` retrocedem e adiantam 5 segundos da faixa atual, no padrão de players como Winamp e foobar2000; segurar a tecla repete o salto e a seleção da linha não muda. Fora da playlist as setas mantêm o comportamento normal — na cartucheira elas trocam de slot e, na barra de progresso, continuam andando 1 segundo.
 
 A janela é redimensionável e a interface inteira escala proporcionalmente. Use **Exibir > Maximizar/Restaurar** (`Alt+F10`) ou **Tela cheia** (`F11`); o botão Maximizar da barra de título e o duplo clique também funcionam. O tamanho e o estado da janela são lembrados entre execuções.
 

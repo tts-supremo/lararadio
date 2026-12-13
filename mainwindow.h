@@ -218,6 +218,7 @@ private:
     void calculateRMS(const QAudioBuffer &buffer);
     int buttonHoleIndex(QObject *object) const;
     void focusButtonHole(int index);
+    void seekBySeconds(int seconds, bool announcePosition);
 
     Playlist makePlaylistItem(const QString &filePath, const QString &type) const;
     QVector<Playlist> selectedFileEntries(QTreeView *view, const QString &type) const;

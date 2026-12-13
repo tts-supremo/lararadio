@@ -1542,6 +1542,11 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation>Moves the focus to the microphone; press Space to turn it on or off</translation>
     </message>
     <message>
+        <location filename="../mainwindow.cpp" line="2642"/>
+        <source>Posição %1 de %2.</source>
+        <translation>Position %1 of %2.</translation>
+    </message>
+    <message>
         <location filename="../mainwindow.ui" line="701"/>
         <location filename="../mainwindow.ui" line="1034"/>
         <source>Vinhetas e comerciais</source>

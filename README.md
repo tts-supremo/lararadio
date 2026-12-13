@@ -91,6 +91,7 @@ cmake --build . -j$(nproc)
 | `Enter` | Play the highlighted playlist item; outside the playlist, play/resume |
 | `P` | Pause / resume (toggle) |
 | `S` | Stop and select the next playlist track, ready for `Enter` |
+| `←` / `→` (playlist focused) | Seek back / forward 5 seconds in the current track without changing the selection |
 | `N` | Next track; stops at the end of the playlist |
 | `R` | Start / stop session recording (toggle) |
 | `T` / `F8` | Toggle microphone |
@@ -116,7 +117,7 @@ cmake --build . -j$(nproc)
 | `F11` | Enter / leave full screen |
 | `F1` | Tutorial (already available) |
 
-Playback shortcuts are also listed in the **Playback** menu. With a track selected in Music or Jingles, `Alt+Right` does the same as the Add button and works even while the list has focus; `Del` removes the selected playlist item or clears the focused cart wall slot. In the playlist, `Enter` plays the row highlighted with the arrow keys, and `N` stops playback after the last track instead of wrapping to the first one. `S` stops the track and selects the next row, leaving the focus in the playlist so `Enter` can start it.
+Playback shortcuts are also listed in the **Playback** menu. With a track selected in Music or Jingles, `Alt+Right` does the same as the Add button and works even while the list has focus; `Del` removes the selected playlist item or clears the focused cart wall slot. In the playlist, `Enter` plays the row highlighted with the arrow keys, and `N` stops playback after the last track instead of wrapping to the first one. `S` stops the track and selects the next row, leaving the focus in the playlist so `Enter` can start it. Still in the playlist, `←` and `→` seek back and forward 5 seconds in the current track, following the convention of players such as Winamp and foobar2000; holding the key repeats the jump and the highlighted row does not change. Outside the playlist the arrows keep their normal behavior — on the cart wall they change slots, and on the progress bar they still move 1 second.
 
 The window is resizable and the whole interface scales proportionally. Use **View > Maximize/Restore** (`Alt+F10`) or **Full screen** (`F11`); the title-bar Maximize button and double-click also work. The window size and state are remembered between runs.
 

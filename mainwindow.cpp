@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "seekbar.h"
 #include "about_dialog.h"
 #include "configdialog.h"
 #include "custonIconProvider.h"
@@ -46,6 +47,11 @@
 #include <QScreen>
 #include <algorithm>
 
+namespace {
+// Passo das setas na playlist, no padrão de players como Winamp e
+// foobar2000. A barra de progresso mantém o passo próprio de 1 segundo.
+constexpr int kPlaylistSeekStepSeconds = 5;
+}
 
 MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWindow)
 {
@@ -875,6 +881,25 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
                 else if (!isPlaying)
                     on_btn_play_clicked();
             }
+            return true;
+        }
+
+        // Left/Right in the playlist seek the current track, like most
+        // desktop players. The playlist row selection is not touched, and
+        // accepting ShortcutOverride keeps the tree from expanding/collapsing
+        // rows or any global shortcut from stealing the key.
+        if ((keyEvent->key() == Qt::Key_Left || keyEvent->key() == Qt::Key_Right)
+            && keyEvent->modifiers() == Qt::NoModifier) {
+            if (event->type() == QEvent::ShortcutOverride) {
+                event->accept();
+                return true;
+            }
+            const int seconds = keyEvent->key() == Qt::Key_Left
+                ? -kPlaylistSeekStepSeconds
+                : kPlaylistSeekStepSeconds;
+            // Holding the key repeats the seek; only the discrete presses
+            // update the screen reader, so a long hold does not flood it.
+            seekBySeconds(seconds, !keyEvent->isAutoRepeat());
             return true;
         }
     }
@@ -2586,8 +2611,38 @@ void MainWindow::unSelectedFiles()
 
 void MainWindow::seek(int mseconds)
 {
-    if(audioplayer1.isPlaying()) audioplayer1.Seek(mseconds);
-    if(audioplayer2.isPlaying()) audioplayer2.Seek(mseconds);
+    // Seeking while paused is expected from the progress bar and from the
+    // playlist arrows; QMediaPlayer keeps the new position for the resume.
+    if(audioplayer1.isPlaying() || audioplayer1.isPaused()) audioplayer1.Seek(mseconds);
+    if(audioplayer2.isPlaying() || audioplayer2.isPaused()) audioplayer2.Seek(mseconds);
+}
+
+void MainWindow::seekBySeconds(int seconds, bool announcePosition)
+{
+    if (!isPlaying && !isPaused)
+        return;
+    if (!ui || !ui->seeker || ui->seeker->maximum() <= 0)
+        return;
+
+    const int maximum = ui->seeker->maximum();
+    const int current = ui->seeker->value();
+    const int target = qBound(0, current + seconds, maximum);
+    if (target == current)
+        return;
+
+    seek(target * 1000);
+
+    // Show the new position immediately instead of waiting for the next
+    // player tick; the guard keeps valueChanged from seeking a second time.
+    m_updatingSeekPosition = true;
+    ui->seeker->setValue(target);
+    m_updatingSeekPosition = false;
+
+    if (announcePosition) {
+        announce(tr("Posição %1 de %2.")
+                     .arg(SeekBar::formatTime(target),
+                          SeekBar::formatTime(maximum)));
+    }
 }
 
 void MainWindow::resetSeekBar()
