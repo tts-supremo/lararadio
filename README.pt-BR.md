@@ -86,7 +86,7 @@ cmake --build . -j$(nproc)
 | `Espaço` | Reproduzir / parar |
 | `Enter` | Reproduzir a faixa destacada na playlist; fora dela, reproduzir/retomar |
 | `P` | Pausar / retomar (alterna) |
-| `S` | Parar |
+| `S` | Parar e posicionar na próxima faixa da playlist, pronta para `Enter` |
 | `N` | Próxima faixa; na última, para a playlist |
 | `R` | Iniciar / parar a gravação da sessão (alterna) |
 | `T` / `F8` | Ligar/desligar microfone |
@@ -96,12 +96,13 @@ cmake --build . -j$(nproc)
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Desfazer / refazer |
 | `Ctrl+D` | Duplicar itens selecionados da playlist |
 | `Ctrl+A` | Selecionar tudo na região em foco |
-| `F5` | Atualizar as listas de arquivos |
+| `Ctrl+R` | Atualizar as listas de arquivos |
 | `1`–`9` e `0` | Tocar/parar as cartucheiras 1–9 e 10 (`0` = cartucheira 10) |
-| `F3` | Ir para vinhetas e comerciais |
-| `F4` | Ir para músicas |
-| `F6` | Ir para playlist |
-| `F9` | Ir para a cartucheira (setas navegam pelos slots) |
+| `F2` | Ir para vinhetas e comerciais |
+| `F3` | Ir para músicas |
+| `F4` | Ir para playlist |
+| `F5` | Ir para a cartucheira (setas navegam pelos slots; `F9` continua como alternativa) |
+| `F6` | Levar o foco ao botão do microfone |
 | `Ctrl+O` | Ler playlist |
 | `Ctrl+S` | Salvar playlist |
 | `Ctrl+N` | Limpar playlist |
@@ -111,7 +112,7 @@ cmake --build . -j$(nproc)
 | `F11` | Entrar / sair da tela cheia |
 | `F1` | Tutorial (já existente) |
 
-Os atalhos de reprodução também aparecem no menu **Reprodução**. Com uma faixa selecionada em Músicas ou Vinhetas, `Alt+→` faz o mesmo que o botão Adicionar e funciona mesmo com o foco na lista; `Del` remove o item selecionado na playlist ou limpa a cartucheira em foco. Na playlist, `Enter` toca a faixa destacada pelas setas, e `N` para a reprodução ao passar da última faixa, em vez de voltar para a primeira.
+Os atalhos de reprodução também aparecem no menu **Reprodução**. Com uma faixa selecionada em Músicas ou Vinhetas, `Alt+→` faz o mesmo que o botão Adicionar e funciona mesmo com o foco na lista; `Del` remove o item selecionado na playlist ou limpa a cartucheira em foco. Na playlist, `Enter` toca a faixa destacada pelas setas, e `N` para a reprodução ao passar da última faixa, em vez de voltar para a primeira. `S` para a faixa e já seleciona a seguinte, com o foco na playlist, para o `Enter` iniciá-la.
 
 A janela é redimensionável e a interface inteira escala proporcionalmente. Use **Exibir > Maximizar/Restaurar** (`Alt+F10`) ou **Tela cheia** (`F11`); o botão Maximizar da barra de título e o duplo clique também funcionam. O tamanho e o estado da janela são lembrados entre execuções.
 

@@ -804,6 +804,7 @@ QSlider::add-page:vertical {
     <addaction name="actionFocusMusic"/>
     <addaction name="actionFocusPlaylist"/>
     <addaction name="actionFocusCart"/>
+    <addaction name="actionFocusMic"/>
    </widget>
    <widget class="QMenu" name="menuMedia">
     <property name="title">
@@ -1011,7 +1012,7 @@ QSlider::add-page:vertical {
     <string>Vinhetas e comerciais</string>
    </property>
    <property name="shortcut">
-    <string>F3</string>
+    <string>F2</string>
    </property>
   </action>
   <action name="actionFocusMusic">
@@ -1023,7 +1024,7 @@ QSlider::add-page:vertical {
     <string>Músicas</string>
    </property>
    <property name="shortcut">
-    <string>F4</string>
+    <string>F3</string>
    </property>
   </action>
   <action name="actionFocusPlaylist">
@@ -1035,7 +1036,7 @@ QSlider::add-page:vertical {
     <string>Playlist</string>
    </property>
    <property name="shortcut">
-    <string>F6</string>
+    <string>F4</string>
    </property>
   </action>
   <action name="actionFocusCart">
@@ -1050,7 +1051,22 @@ QSlider::add-page:vertical {
     <string>Ir para a cartucheira e navegar com as setas</string>
    </property>
    <property name="shortcut">
-    <string>F9</string>
+    <string>F5</string>
+   </property>
+  </action>
+  <action name="actionFocusMic">
+   <property name="icon">
+    <iconset resource="resources.qrc">
+     <normaloff>:/images/icons/audio-input-microphone.svg</normaloff>:/images/icons/audio-input-microphone.svg</iconset>
+   </property>
+   <property name="text">
+    <string>Microfone</string>
+   </property>
+   <property name="toolTip">
+    <string>Leva o foco ao microfone; use Espaço para ligar ou desligar</string>
+   </property>
+   <property name="shortcut">
+    <string>F6</string>
    </property>
   </action>
   <action name="actionLanguagePTBR">

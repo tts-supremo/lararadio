@@ -90,7 +90,7 @@ cmake --build . -j$(nproc)
 | `Space` | Play / stop |
 | `Enter` | Play the highlighted playlist item; outside the playlist, play/resume |
 | `P` | Pause / resume (toggle) |
-| `S` | Stop |
+| `S` | Stop and select the next playlist track, ready for `Enter` |
 | `N` | Next track; stops at the end of the playlist |
 | `R` | Start / stop session recording (toggle) |
 | `T` / `F8` | Toggle microphone |
@@ -100,12 +100,13 @@ cmake --build . -j$(nproc)
 | `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo |
 | `Ctrl+D` | Duplicate selected playlist items |
 | `Ctrl+A` | Select all in the focused region |
-| `F5` | Refresh the file lists |
+| `Ctrl+R` | Refresh the file lists |
 | `1`–`9` and `0` | Play/stop cart wall buttons 1–9 and 10 (`0` = button 10) |
-| `F3` | Jump to jingles and commercials |
-| `F4` | Jump to music |
-| `F6` | Jump to playlist |
-| `F9` | Jump to the cart wall (arrow keys navigate the slots) |
+| `F2` | Jump to jingles and commercials |
+| `F3` | Jump to music |
+| `F4` | Jump to playlist |
+| `F5` | Jump to the cart wall (arrow keys navigate the slots; `F9` still works as an alternative) |
+| `F6` | Move the focus to the microphone button |
 | `Ctrl+O` | Load playlist |
 | `Ctrl+S` | Save playlist |
 | `Ctrl+N` | Clear playlist |
@@ -115,7 +116,7 @@ cmake --build . -j$(nproc)
 | `F11` | Enter / leave full screen |
 | `F1` | Tutorial (already available) |
 
-Playback shortcuts are also listed in the **Playback** menu. With a track selected in Music or Jingles, `Alt+Right` does the same as the Add button and works even while the list has focus; `Del` removes the selected playlist item or clears the focused cart wall slot. In the playlist, `Enter` plays the row highlighted with the arrow keys, and `N` stops playback after the last track instead of wrapping to the first one.
+Playback shortcuts are also listed in the **Playback** menu. With a track selected in Music or Jingles, `Alt+Right` does the same as the Add button and works even while the list has focus; `Del` removes the selected playlist item or clears the focused cart wall slot. In the playlist, `Enter` plays the row highlighted with the arrow keys, and `N` stops playback after the last track instead of wrapping to the first one. `S` stops the track and selects the next row, leaving the focus in the playlist so `Enter` can start it.
 
 The window is resizable and the whole interface scales proportionally. Use **View > Maximize/Restore** (`Alt+F10`) or **Full screen** (`F11`); the title-bar Maximize button and double-click also work. The window size and state are remembered between runs.
 

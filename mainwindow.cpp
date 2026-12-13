@@ -348,7 +348,7 @@ void MainWindow::init()
         if (isPaused) resumePlayback();
         else if (!isPlaying) on_btn_play_clicked();
     });
-    connect(ui->actionStop, &QAction::triggered, this, &MainWindow::on_btn_stop_clicked);
+    connect(ui->actionStop, &QAction::triggered, this, &MainWindow::stopAndFocusNext);
     connect(ui->actionNext, &QAction::triggered, this, &MainWindow::on_btn_next_clicked);
     connect(ui->actionTalk, &QAction::triggered, this, &MainWindow::on_btn_talk_clicked);
     // Microphone: F8 (RadioBoss style) plus the previous T shortcut.
@@ -386,6 +386,12 @@ void MainWindow::init()
         if (slot < 1 || slot > (int)buttonHole.size())
             slot = 1;
         focusButtonHole(slot - 1);
+    });
+    // Keep F9 as an alternative for operators used to the previous mapping.
+    ui->actionFocusCart->setShortcuts({ QKeySequence(Qt::Key_F5),
+                                        QKeySequence(Qt::Key_F9) });
+    connect(ui->actionFocusMic, &QAction::triggered, this, [=]() {
+        ui->btn_talk->setFocus(Qt::ShortcutFocusReason);
     });
 
     connect(ui->actionLanguagePTBR, &QAction::triggered, this, [=]() { changeLanguage("pt_BR"); });
@@ -2405,7 +2411,7 @@ void MainWindow::buildMenus()
     connect(m_duplicateAction, &QAction::triggered, this, &MainWindow::duplicatePlaylistItems);
 
     m_refreshAction = new QAction(tr("Atualizar listas"), this);
-    m_refreshAction->setShortcut(QKeySequence(Qt::Key_F5));
+    m_refreshAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_R));
     connect(m_refreshAction, &QAction::triggered, this, &MainWindow::refreshFileLists);
 
     m_openMusicFolderAction = new QAction(tr("Abrir pasta de músicas"), this);
@@ -2914,6 +2920,31 @@ void MainWindow::on_btn_stop_clicked()
     vuMeterR->setLevel(currentVU_R);
 
     resetSeekBar();
+}
+
+void MainWindow::stopAndFocusNext()
+{
+    // S stops the current track and moves the playlist selection (and the
+    // keyboard focus) to the following row, so Enter can start it right away.
+    const bool wasActive = isPlaying || isPaused
+        || audioplayer1.isPlaying() || audioplayer2.isPlaying();
+    const int stoppedRow = current_play;
+
+    on_btn_stop_clicked();
+
+    if (!wasActive || playlist.empty())
+        return;
+
+    int row = stoppedRow + 1;
+    if (row < 0)
+        row = 0;
+    if (row >= (int)playlist.size())
+        row = (int)playlist.size() - 1;
+    if (QTreeWidgetItem *item = ui->audio_list->topLevelItem(row)) {
+        ui->audio_list->setCurrentItem(item);
+        ui->audio_list->scrollToItem(item);
+        ui->audio_list->setFocus(Qt::ShortcutFocusReason);
+    }
 }
 
 void MainWindow::on_btn_next_clicked()

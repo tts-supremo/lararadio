@@ -1537,6 +1537,11 @@ li.checked::marker { content: &quot;\2612&quot;; }
         <translation>Go to the cart wall and navigate with the arrow keys</translation>
     </message>
     <message>
+        <location filename="../mainwindow.ui" line="1090"/>
+        <source>Leva o foco ao microfone; use Espaço para ligar ou desligar</source>
+        <translation>Moves the focus to the microphone; press Space to turn it on or off</translation>
+    </message>
+    <message>
         <location filename="../mainwindow.ui" line="701"/>
         <location filename="../mainwindow.ui" line="1034"/>
         <source>Vinhetas e comerciais</source>

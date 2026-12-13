@@ -161,6 +161,7 @@ public slots:
 private slots:
     void on_btn_play_clicked();
     void on_btn_stop_clicked();
+    void stopAndFocusNext();
     void on_btn_next_clicked();
     void on_audio_clock_clicked();
     void on_btn_add_time_item_clicked();
