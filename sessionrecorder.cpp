@@ -12,6 +12,7 @@
 #include <QtMath>
 #include <algorithm>
 #include <cmath>
+#include <lame/lame.h>
 
 namespace {
 constexpr int kFlushIntervalMs = 100;
@@ -21,6 +22,9 @@ constexpr int kHeaderUpdateMs = 5000;
 constexpr int kDiskCheckMs = 10000;
 constexpr int kStopFreeMb = 256;
 constexpr qint64 kSourceResetMs = 300;
+// MP3 is encoded in bounded chunks so the LAME output buffer never needs to
+// hold a whole block at once.
+constexpr qint64 kMp3ChunkFrames = 8192;
 // If the flush timer runs this late, the GUI thread was blocked (for example
 // while ffmpeg transcodes a new track). The audio buffers for that interval
 // are usually queued and arrive right after the block, so the recorder waits
@@ -62,6 +66,14 @@ QAudioFormat SessionRecorder::recordingFormat(int sampleRate, int channels)
 QAudioFormat SessionRecorder::format() const
 {
     return recordingFormat(m_sampleRate, m_channels);
+}
+
+void SessionRecorder::setFileFormat(FileFormat format, int mp3Bitrate)
+{
+    if (m_recording)
+        return;
+    m_fileFormat = format;
+    m_mp3Bitrate = qBound(32, mp3Bitrate, 320);
 }
 
 qint64 SessionRecorder::nowMs() const
@@ -107,6 +119,18 @@ bool SessionRecorder::start(const QString &directory, int splitMinutes, int minF
     m_bytesPerFrame = m_channels * 2;
     m_writeLog = writeLog;
 
+    // LAME only accepts lower bitrates for lower sample rates. Legacy
+    // configurations could keep 8 kHz and then switch to MP3; adjust the
+    // bitrate instead of refusing to record.
+    if (m_fileFormat == FileFormat::Mp3) {
+        int maxBitrate = 320;
+        if (m_sampleRate <= 12000)
+            maxBitrate = 64;
+        else if (m_sampleRate <= 24000)
+            maxBitrate = 160;
+        m_mp3Bitrate = qMin(m_mp3Bitrate, maxBitrate);
+    }
+
     m_baseName = "LaraRadio_" + QDateTime::currentDateTime().toString("yyyy-MM-dd_HH-mm-ss");
     m_logPath = writeLog ? uniquePath(m_directory + "/" + m_baseName + ".csv") : QString();
     m_logFile.setFileName(m_logPath);
@@ -150,8 +174,12 @@ bool SessionRecorder::start(const QString &directory, int splitMinutes, int minF
     m_recording = true;
     m_timer->start(kFlushIntervalMs);
     writeLogLine("sessao_inicio",
-                 QString("pasta=%1;taxa=%2;canais=%3;bloco_min=%4;espaco_min_mb=%5")
+                 QString("pasta=%1;taxa=%2;canais=%3;formato=%4;bitrate=%5;"
+                         "bloco_min=%6;espaco_min_mb=%7")
                      .arg(m_directory).arg(m_sampleRate).arg(m_channels)
+                     .arg(m_fileFormat == FileFormat::Mp3 ? "mp3" : "wav")
+                     .arg(m_fileFormat == FileFormat::Mp3
+                              ? QString::number(m_mp3Bitrate) : QString("-"))
                      .arg(m_splitMinutes).arg(m_minFreeMb));
     emit started(m_audioPath, m_logPath);
     return true;
@@ -175,7 +203,7 @@ void SessionRecorder::stop()
                  QString("duracao_ms=%1;blocos=%2;quadros=%3")
                      .arg(duration).arg(blocks).arg(frames));
 
-    closeBlock();
+    const bool closed = closeBlock();
 
     m_recording = false;
     m_pending.clear();
@@ -187,6 +215,9 @@ void SessionRecorder::stop()
         m_logFile.close();
     }
 
+    if (!closed)
+        emit error(tr("Falha ao finalizar o arquivo MP3 em %1.").arg(m_audioPath));
+
     emit stopped(m_audioPath);
 }
 
@@ -195,7 +226,8 @@ bool SessionRecorder::openBlock(QString *errorMessage)
     const QString suffix = m_blockIndex <= 1
         ? QString()
         : QString("_parte%1").arg(m_blockIndex, 2, 10, QChar('0'));
-    m_audioPath = uniquePath(m_directory + "/" + m_baseName + suffix + ".wav");
+    const QString extension = m_fileFormat == FileFormat::Mp3 ? ".mp3" : ".wav";
+    m_audioPath = uniquePath(m_directory + "/" + m_baseName + suffix + extension);
 
     m_file.setFileName(m_audioPath);
     if (!m_file.open(QIODevice::ReadWrite | QIODevice::Truncate)) {
@@ -205,11 +237,21 @@ bool SessionRecorder::openBlock(QString *errorMessage)
         return false;
     }
 
+    m_framesInBlock = 0;
+    m_lastHeaderMs = nowMs();
+
+    if (m_fileFormat == FileFormat::Mp3) {
+        if (!openMp3Encoder(errorMessage)) {
+            m_file.close();
+            m_file.remove();
+            return false;
+        }
+        return true;
+    }
+
     // Reserve the WAV header. It is rewritten with the real sizes as the
     // recording progresses and when the block is closed.
     m_file.write(QByteArray(44, '\0'));
-    m_framesInBlock = 0;
-    m_lastHeaderMs = nowMs();
     writeHeader();
     return true;
 }
@@ -217,7 +259,11 @@ bool SessionRecorder::openBlock(QString *errorMessage)
 bool SessionRecorder::rotateBlock()
 {
     const QString previous = m_audioPath;
-    closeBlock();
+    if (!closeBlock()) {
+        emit error(tr("Falha ao finalizar o bloco MP3 em %1.").arg(previous));
+        QTimer::singleShot(0, this, [this]() { stop(); });
+        return false;
+    }
     ++m_blockIndex;
 
     QString message;
@@ -232,18 +278,25 @@ bool SessionRecorder::rotateBlock()
     return true;
 }
 
-void SessionRecorder::closeBlock()
+bool SessionRecorder::closeBlock()
 {
     if (!m_file.isOpen())
-        return;
-    writeHeader();
+        return true;
+
+    bool ok = true;
+    if (m_fileFormat == FileFormat::Mp3)
+        ok = closeMp3Encoder();
+    else
+        writeHeader();
+
     m_file.flush();
     m_file.close();
+    return ok;
 }
 
 void SessionRecorder::writeHeader()
 {
-    if (!m_file.isOpen())
+    if (!m_file.isOpen() || m_fileFormat != FileFormat::Wav)
         return;
 
     const quint32 dataSize = quint32(qMin<qint64>(m_framesInBlock * m_bytesPerFrame,
@@ -349,21 +402,15 @@ void SessionRecorder::writeFrames(const qint16 *samples, qint64 frames)
         qint64 chunk = frames - offset;
         if (m_splitFrames > 0)
             chunk = qMin(chunk, m_splitFrames - m_framesInBlock);
+        if (m_fileFormat == FileFormat::Mp3)
+            chunk = qMin<qint64>(chunk, kMp3ChunkFrames);
 
-        QByteArray data;
-        data.resize(int(chunk) * m_bytesPerFrame);
-        char *dst = data.data();
         const qint16 *src = samples + offset * m_channels;
-        const qint64 sampleCount = chunk * m_channels;
-        for (qint64 i = 0; i < sampleCount; ++i)
-            qToLittleEndian(src[i], dst + i * 2);
-
-        const qint64 written = m_file.write(data);
-        if (written != data.size()) {
-            emit error(tr("Falha ao gravar o áudio da sessão em %1.").arg(m_audioPath));
-            QTimer::singleShot(0, this, [this]() { stop(); });
+        const bool ok = m_fileFormat == FileFormat::Mp3
+            ? writeMp3Chunk(src, chunk)
+            : writeWavChunk(src, chunk);
+        if (!ok)
             return;
-        }
 
         offset += chunk;
         m_framesInBlock += chunk;
@@ -373,6 +420,132 @@ void SessionRecorder::writeFrames(const qint16 *samples, qint64 frames)
                 return;
         }
     }
+}
+
+bool SessionRecorder::writeWavChunk(const qint16 *samples, qint64 frames)
+{
+    QByteArray data;
+    data.resize(int(frames) * m_bytesPerFrame);
+    char *dst = data.data();
+    const qint64 sampleCount = frames * m_channels;
+    for (qint64 i = 0; i < sampleCount; ++i)
+        qToLittleEndian(samples[i], dst + i * 2);
+
+    const qint64 written = m_file.write(data);
+    if (written != data.size()) {
+        emit error(tr("Falha ao gravar o áudio da sessão em %1.").arg(m_audioPath));
+        QTimer::singleShot(0, this, [this]() { stop(); });
+        return false;
+    }
+    return true;
+}
+
+bool SessionRecorder::writeMp3Chunk(const qint16 *samples, qint64 frames)
+{
+    if (!m_lame || frames <= 0)
+        return false;
+
+    const int frameCount = int(frames);
+    const int bufferSize = int(1.25 * double(frameCount)) + 7200;
+    QByteArray encoded(bufferSize, 0);
+
+    int result = 0;
+    if (m_channels == 1) {
+        result = lame_encode_buffer(m_lame, samples, samples, frameCount,
+                                    reinterpret_cast<unsigned char *>(encoded.data()),
+                                    bufferSize);
+    } else {
+        result = lame_encode_buffer_interleaved(
+            m_lame, const_cast<qint16 *>(samples), frameCount,
+            reinterpret_cast<unsigned char *>(encoded.data()), bufferSize);
+    }
+
+    if (result < 0) {
+        emit error(tr("Falha ao codificar o áudio MP3 (código %1).").arg(result));
+        QTimer::singleShot(0, this, [this]() { stop(); });
+        return false;
+    }
+    if (result == 0)
+        return true;
+
+    if (m_file.write(encoded.constData(), result) != result) {
+        emit error(tr("Falha ao gravar o áudio da sessão em %1.").arg(m_audioPath));
+        QTimer::singleShot(0, this, [this]() { stop(); });
+        return false;
+    }
+    return true;
+}
+
+bool SessionRecorder::openMp3Encoder(QString *errorMessage)
+{
+    m_lame = lame_init();
+    if (!m_lame) {
+        const QString message = tr("Não foi possível iniciar o codificador MP3.");
+        if (errorMessage) *errorMessage = message;
+        return false;
+    }
+
+    bool ok = true;
+    ok = ok && lame_set_in_samplerate(m_lame, m_sampleRate) >= 0;
+    ok = ok && lame_set_out_samplerate(m_lame, m_sampleRate) >= 0;
+    ok = ok && lame_set_num_channels(m_lame, m_channels) >= 0;
+    ok = ok && lame_set_mode(m_lame, m_channels == 1 ? MONO : JOINT_STEREO) >= 0;
+    ok = ok && lame_set_brate(m_lame, m_mp3Bitrate) >= 0;
+    ok = ok && lame_set_VBR(m_lame, vbr_off) >= 0;
+    ok = ok && lame_set_quality(m_lame, 2) >= 0;
+    ok = ok && lame_set_bWriteVbrTag(m_lame, 1) >= 0;
+    ok = ok && lame_init_params(m_lame) >= 0;
+
+    if (!ok) {
+        lame_close(m_lame);
+        m_lame = nullptr;
+        const QString message = tr("Não foi possível configurar o MP3 em %1 Hz com %2 kbps.")
+                                    .arg(m_sampleRate).arg(m_mp3Bitrate);
+        if (errorMessage) *errorMessage = message;
+        return false;
+    }
+    return true;
+}
+
+bool SessionRecorder::closeMp3Encoder()
+{
+    if (!m_lame)
+        return true;
+
+    bool ok = true;
+    if (m_file.isOpen()) {
+        unsigned char flushBuffer[7200];
+        const int flushed = lame_encode_flush(m_lame, flushBuffer, sizeof(flushBuffer));
+        if (flushed < 0) {
+            ok = false;
+        } else if (flushed > 0
+                   && m_file.write(reinterpret_cast<const char *>(flushBuffer), flushed)
+                          != flushed) {
+            ok = false;
+        }
+
+        // LAME reserves the first frame for the Xing/Info tag. Rewrite it now
+        // that the frame count and the encoder delay/padding are known, so
+        // players can report the duration and join the blocks correctly.
+        unsigned char tagBuffer[4096];
+        const size_t tagSize = lame_get_lametag_frame(m_lame, tagBuffer, sizeof(tagBuffer));
+        if (tagSize > 0 && tagSize <= sizeof(tagBuffer)) {
+            const qint64 end = m_file.pos();
+            if (!m_file.seek(0)
+                || m_file.write(reinterpret_cast<const char *>(tagBuffer), qint64(tagSize))
+                       != qint64(tagSize)) {
+                ok = false;
+            }
+            m_file.seek(end);
+        }
+    }
+
+    lame_close(m_lame);
+    m_lame = nullptr;
+
+    if (!ok)
+        qWarning() << "Falha ao finalizar o arquivo MP3:" << m_audioPath;
+    return ok;
 }
 
 bool SessionRecorder::convertBuffer(int sourceKey, const QAudioBuffer &buffer, qint64 *frames)

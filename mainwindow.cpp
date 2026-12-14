@@ -156,6 +156,8 @@ void MainWindow::initConfig()
     if(!settings->contains("recording/startOnPlay")) settings->setValue("recording/startOnPlay", false);
     if(!settings->contains("recording/sampleRate")) settings->setValue("recording/sampleRate", 48000);
     if(!settings->contains("recording/channels")) settings->setValue("recording/channels", 2);
+    if(!settings->contains("recording/format")) settings->setValue("recording/format", "wav");
+    if(!settings->contains("recording/mp3Bitrate")) settings->setValue("recording/mp3Bitrate", 192);
     if(!settings->contains("recording/splitMinutes")) settings->setValue("recording/splitMinutes", 60);
     if(!settings->contains("recording/minFreeMb")) settings->setValue("recording/minFreeMb", 1024);
     if(!settings->contains("recording/writeLog")) settings->setValue("recording/writeLog", true);
@@ -3554,9 +3556,16 @@ bool MainWindow::startRecording(bool automatic)
 
     const int sampleRate = settings->value("recording/sampleRate", 48000).toInt();
     const int channels = settings->value("recording/channels", 2).toInt();
+    const QString format = settings->value("recording/format", "wav").toString();
+    const int mp3Bitrate = settings->value("recording/mp3Bitrate", 192).toInt();
     const int splitMinutes = settings->value("recording/splitMinutes", 60).toInt();
     const int minFreeMb = settings->value("recording/minFreeMb", 1024).toInt();
     const bool writeLog = settings->value("recording/writeLog", true).toBool();
+
+    m_recorder->setFileFormat(
+        format == QLatin1String("mp3") ? SessionRecorder::FileFormat::Mp3
+                                       : SessionRecorder::FileFormat::Wav,
+        mp3Bitrate);
 
     m_recordingAutoStarted = automatic;
     QString error;

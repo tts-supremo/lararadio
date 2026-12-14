@@ -5,6 +5,7 @@
 #include <QApplication>
 #include <QAudioDevice>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
 #include <QKeyEvent>
@@ -43,7 +44,9 @@ ConfigDialog::ConfigDialog(QWidget *parent)
     setTabOrder(ui->recording_path, ui->btn_searchRecordingPath);
     setTabOrder(ui->btn_searchRecordingPath, ui->recording_sampleRate);
     setTabOrder(ui->recording_sampleRate, ui->recording_channels);
-    setTabOrder(ui->recording_channels, ui->recording_split);
+    setTabOrder(ui->recording_channels, ui->recording_format);
+    setTabOrder(ui->recording_format, ui->recording_mp3Bitrate);
+    setTabOrder(ui->recording_mp3Bitrate, ui->recording_split);
     setTabOrder(ui->recording_split, ui->recording_minFree);
     setTabOrder(ui->recording_minFree, ui->writeLog);
     setTabOrder(ui->writeLog, ui->recording_micEnabled);
@@ -88,6 +91,31 @@ ConfigDialog::ConfigDialog(QWidget *parent)
         settings.value("recording/channels", 2).toInt());
     if (channelsIndex >= 0)
         ui->recording_channels->setCurrentIndex(channelsIndex);
+    ui->recording_format->clear();
+    ui->recording_format->addItem(tr("WAV (sem perdas)"), QStringLiteral("wav"));
+    ui->recording_format->addItem(tr("MP3"), QStringLiteral("mp3"));
+    int formatIndex = ui->recording_format->findData(
+        settings.value("recording/format", "wav").toString());
+    if (formatIndex < 0)
+        formatIndex = 0;
+    ui->recording_format->setCurrentIndex(formatIndex);
+    ui->recording_mp3Bitrate->clear();
+    const int bitrates[] = {128, 192, 256, 320};
+    for (int bitrate : bitrates)
+        ui->recording_mp3Bitrate->addItem(tr("%1 kbps").arg(bitrate), bitrate);
+    int bitrateIndex = ui->recording_mp3Bitrate->findData(
+        settings.value("recording/mp3Bitrate", 192).toInt());
+    if (bitrateIndex < 0)
+        bitrateIndex = ui->recording_mp3Bitrate->findData(192);
+    if (bitrateIndex >= 0)
+        ui->recording_mp3Bitrate->setCurrentIndex(bitrateIndex);
+    auto updateMp3Bitrate = [this]() {
+        ui->recording_mp3Bitrate->setEnabled(
+            ui->recording_format->currentData().toString() == QLatin1String("mp3"));
+    };
+    connect(ui->recording_format, &QComboBox::currentIndexChanged,
+            this, updateMp3Bitrate);
+    updateMp3Bitrate();
     ui->recording_split->setValue( settings.value("recording/splitMinutes", 60).toInt() );
     ui->recording_minFree->setValue( settings.value("recording/minFreeMb", 1024).toInt() );
     ui->writeLog->setChecked( settings.value("recording/writeLog", true).toBool() );
@@ -141,6 +169,10 @@ void ConfigDialog::accept()
                       ui->recording_sampleRate->currentData().toInt());
     settings.setValue("recording/channels",
                       ui->recording_channels->currentData().toInt());
+    settings.setValue("recording/format",
+                      ui->recording_format->currentData().toString());
+    settings.setValue("recording/mp3Bitrate",
+                      ui->recording_mp3Bitrate->currentData().toInt());
     settings.setValue("recording/splitMinutes", ui->recording_split->value());
     settings.setValue("recording/minFreeMb", ui->recording_minFree->value());
     settings.setValue("recording/writeLog", ui->writeLog->isChecked());

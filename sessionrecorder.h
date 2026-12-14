@@ -11,16 +11,17 @@
 
 class QAudioBuffer;
 class QTimer;
+struct lame_global_struct;
 
 // Records the audio that LaraRadio sends to its audio outputs and writes a
 // session log in CSV. The audio is captured from QAudioBufferOutput taps, so
 // it does not depend on external tools (ffmpeg, pw-record, PulseAudio) and
 // keeps working inside the AppImage.
 //
-// The file is a continuous WAV (PCM 16-bit). Pauses are written as silence so
-// the file keeps the same timeline as the session log. The recording is split
-// into blocks (60 minutes by default) to keep each file valid and reduce the
-// loss in case of a crash.
+// The file is a continuous WAV (PCM 16-bit) by default, or MP3 when selected.
+// Pauses are written as silence so the file keeps the same timeline as the
+// session log. The recording is split into blocks (60 minutes by default) to
+// keep each file valid and reduce the loss in case of a crash.
 class SessionRecorder : public QObject
 {
     Q_OBJECT
@@ -34,10 +35,19 @@ public:
         CartBase = 16  // cart wall slots use CartBase + index
     };
 
+    enum class FileFormat {
+        Wav,
+        Mp3
+    };
+
     explicit SessionRecorder(QObject *parent = nullptr);
     ~SessionRecorder() override;
 
     static QAudioFormat recordingFormat(int sampleRate = 48000, int channels = 2);
+
+    void setFileFormat(FileFormat format, int mp3Bitrate = 192);
+    FileFormat fileFormat() const { return m_fileFormat; }
+    int mp3Bitrate() const { return m_mp3Bitrate; }
 
     bool start(const QString &directory, int splitMinutes, int minFreeMb,
                int sampleRate, int channels, bool writeLog,
@@ -93,11 +103,15 @@ private:
 
     bool openBlock(QString *errorMessage);
     bool rotateBlock();
-    void closeBlock();
+    bool closeBlock();
     void writeHeader();
     void writePending(bool flushAll = false);
     void writeSilence(qint64 frames);
     void writeFrames(const qint16 *samples, qint64 frames);
+    bool writeWavChunk(const qint16 *samples, qint64 frames);
+    bool writeMp3Chunk(const qint16 *samples, qint64 frames);
+    bool openMp3Encoder(QString *errorMessage);
+    bool closeMp3Encoder();
     bool convertBuffer(int source, const QAudioBuffer &buffer, qint64 *frames);
     bool diskSpaceAvailable(int requiredMb) const;
     qint64 nowMs() const;
@@ -108,6 +122,7 @@ private:
     QFile m_file;
     QFile m_logFile;
     QTimer *m_timer = nullptr;
+    lame_global_struct *m_lame = nullptr;
     QElapsedTimer m_clock;
     QVector<qint16> m_pending;
     QVector<qint16> m_converted;
@@ -127,6 +142,8 @@ private:
     int m_splitMinutes = 60;
     int m_minFreeMb = 1024;
     int m_blockIndex = 1;
+    FileFormat m_fileFormat = FileFormat::Wav;
+    int m_mp3Bitrate = 192;
     qint64 m_splitFrames = 0;
     qint64 m_framesInBlock = 0;
     qint64 m_baseFrame = 0; // absolute frame of m_pending[0]

@@ -47,13 +47,14 @@ Projetado com foco em engenharia prática:
 - CMake 3.16+
 - Qt 6.8+ (Quick, Widgets, Multimedia, MultimediaWidgets)
 - TagLib
+- LAME (`libmp3lame`) para a gravação opcional em MP3
 - Suporte FFmpeg em tempo de execução para o Qt Multimedia
 
 ### Ubuntu
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev qt6-multimedia-dev libtag1-dev ffmpeg
+sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev qt6-multimedia-dev libtag1-dev libmp3lame-dev ffmpeg
 ```
 
 Se a sua versão do Ubuntu não fornecer Qt 6.8 ou superior, instale o Qt pelo instalador oficial e garanta que o CMake encontre essa instalação.
@@ -138,16 +139,17 @@ Quando o foco está em um botão, `Espaço` e `Enter` acionam **aquele botão** 
 ## Gravação da sessão
 
 - Pressione `R` para iniciar e parar a gravação, ou use **Sessão > Iniciar gravação**. O `R` funciona como alternância, no estilo do Audacity: a mesma tecla inicia e para a gravação.
-- O gravador salva a **saída do LaraRadio** (música, hora certa e cartucheira) em WAV, somando as fontes que estão tocando.
-- A **voz do microfone** também é gravada, quando **Incluir microfone** está marcado em **Configurações > Gravação da sessão**. A captura usa o dispositivo escolhido no campo **Dispositivo** (ou o padrão do sistema) e só entra no WAV enquanto o microfone está ligado (`T`/`F8`); com o microfone desligado, o áudio é descartado, como o operador ouve. Se o dispositivo falhar, a gravação continua sem voz e o erro é registrado no CSV e anunciado.
-- O áudio é gravado em blocos de 60 minutos por padrão (sufixo `_parteNN`); cada bloco é um WAV válido. A duração do bloco, a taxa de amostragem (44,1/48 kHz), os canais (mono/estéreo), o espaço livre mínimo, a opção de microfone e o dispositivo de entrada são configurados em **Configurações > Gravação da sessão**. Entradas com taxa diferente da gravação são reamostradas para o WAV.
+- O gravador salva a **saída do LaraRadio** (música, hora certa e cartucheira) em **WAV** ou **MP3**, somando as fontes que estão tocando.
+- A **voz do microfone** também é gravada, quando **Incluir microfone** está marcado em **Configurações > Gravação da sessão**. A captura usa o dispositivo escolhido no campo **Dispositivo** (ou o padrão do sistema) e só entra na gravação enquanto o microfone está ligado (`T`/`F8`); com o microfone desligado, o áudio é descartado, como o operador ouve. Se o dispositivo falhar, a gravação continua sem voz e o erro é registrado no CSV e anunciado.
+- O áudio é gravado em blocos de 60 minutos por padrão (sufixo `_parteNN`); cada bloco é um arquivo WAV ou MP3 válido. A duração do bloco, o formato, a qualidade do MP3, a taxa de amostragem (44,1/48 kHz), os canais (mono/estéreo), o espaço livre mínimo, a opção de microfone e o dispositivo de entrada são configurados em **Configurações > Gravação da sessão**. Entradas com taxa diferente da gravação são reamostradas para o formato escolhido.
+- O **WAV** é o padrão e continua recomendado para arquivo mestre e prova de transmissão, por ser sem perdas. O **MP3** é opcional, com qualidade de 128, 192, 256 ou 320 kbps (padrão: **192 kbps**); a codificação é feita em tempo real pelo LAME, sem processo externo e sem converter o WAV depois. Configurações antigas em 8 kHz que passarem a usar MP3 têm o bitrate ajustado automaticamente ao limite do formato.
 - Um log CSV (`data_hora;evento;detalhes`, UTF-8 com BOM) registra o início e o fim da sessão, faixas/artistas, eventos de reprodução, microfone, cartucheira, hora certa e erros.
 - A janela mostra um indicador acessível **● Gravando HH:MM:SS** enquanto a gravação está ativa.
 - Marque **Iniciar a gravação no primeiro play** para armar o gravador: ele começa sozinho na primeira reprodução e termina ao fechar o LaraRadio. Fechar o programa sempre finaliza uma gravação ativa.
 - O espaço livre em disco é verificado antes e durante a sessão. Se o espaço acabar ou houver falha de gravação, o erro é anunciado e a gravação é encerrada.
 - A gravação mantém a música e a voz alinhadas mesmo quando a interface fica ocupada: se o processo de gravação atrasa, o silêncio não é inserido antes dos buffers que já estavam na fila, e o microfone não perde quadros quando seus blocos são menores que os da música. A gravação acompanha a duração real da sessão registrada no CSV.
 
-> **Nota de validação:** a gravação foi testada com a suíte automatizada e uma sessão real curta. Recomenda-se validar sessões longas (1–2 horas), diferentes microfones e taxas, troca de dispositivo e o uso com leitor de tela antes de tratá-la como estável. Veja a seção 9.3 do relatório.
+> **Nota de validação:** a gravação foi testada com a suíte automatizada e uma sessão real curta. O MP3 está disponível como opção, mas ainda precisa de testes prolongados em operação real. Recomenda-se validar sessões longas (1–2 horas) nos dois formatos, diferentes microfones e taxas, troca de dispositivo e o uso com leitor de tela antes de tratá-la como estável. Veja a seção 9.3 do relatório.
 
 - Use **Sessão > Abrir pasta de gravações** (também disponível nas Configurações) para abrir a pasta de destino. A pasta padrão é `~/LaraRadio/gravacoes`.
 

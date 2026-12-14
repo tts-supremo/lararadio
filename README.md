@@ -51,13 +51,14 @@ Handles decoding and playback:
 - CMake 3.16+
 - Qt 6.8+ (Quick, Widgets, Multimedia, MultimediaWidgets)
 - TagLib
+- LAME (`libmp3lame`) for optional MP3 recording
 - FFmpeg runtime support for Qt Multimedia
 
 ### Ubuntu example
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev qt6-multimedia-dev libtag1-dev ffmpeg
+sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev qt6-multimedia-dev libtag1-dev libmp3lame-dev ffmpeg
 ```
 
 If your Ubuntu release does not provide Qt 6.8 or newer, install Qt from the official Qt installer and make sure CMake can find that Qt installation.
@@ -142,16 +143,17 @@ When a button has focus, `Space` and `Enter` activate **that button** — the gl
 ## Session recording
 
 - Press `R` to start and stop recording, or use **Session > Start recording**. `R` is a toggle, in the style of Audacity: the same key starts and stops the recording.
-- The recorder saves the **LaraRadio output** (music, time signal and cart wall) to WAV, summing the sources that are playing.
-- The **microphone voice** is also recorded when **Include microphone** is checked in **Settings > Session recording**. Capture uses the device selected in the **Device** field (or the system default) and only enters the WAV while the microphone is on (`T`/`F8`); when it is off, the audio is discarded, matching what the operator hears. If the device fails, recording continues without voice and the error is written to the CSV log and announced.
-- Audio is written in 60-minute blocks by default (`_parteNN` suffix); each block is a valid WAV file. The block duration, sample rate (44.1/48 kHz), channels (mono/stereo), minimum free space, microphone option and input device are configured in **Settings > Session recording**. Inputs running at a different rate are resampled to the recording format.
+- The recorder saves the **LaraRadio output** (music, time signal and cart wall) to **WAV** or **MP3**, summing the sources that are playing.
+- The **microphone voice** is also recorded when **Include microphone** is checked in **Settings > Session recording**. Capture uses the device selected in the **Device** field (or the system default) and only enters the recording while the microphone is on (`T`/`F8`); when it is off, the audio is discarded, matching what the operator hears. If the device fails, recording continues without voice and the error is written to the CSV log and announced.
+- Audio is written in 60-minute blocks by default (`_parteNN` suffix); each block is a valid WAV or MP3 file. The block duration, format, MP3 quality, sample rate (44.1/48 kHz), channels (mono/stereo), minimum free space, microphone option and input device are configured in **Settings > Session recording**. Inputs running at a different rate are resampled to the chosen format.
+- **WAV** is the default and remains recommended for a master archive and broadcast proof because it is lossless. **MP3** is optional, at 128, 192, 256 or 320 kbps (default: **192 kbps**); encoding happens in real time through LAME, with no external process and no later WAV conversion. Legacy 8 kHz configurations that switch to MP3 have the bitrate adjusted automatically to the format limit.
 - A CSV log (`data_hora;evento;detalhes`, UTF-8 with BOM) records the session start and end, tracks/artists, playback events, microphone, cart wall, time signal and errors.
 - The window shows an accessible **● Recording HH:MM:SS** indicator while recording is active.
 - Enable **Start recording on first play** to arm the recorder: it starts automatically with the first playback and stops when LaraRadio closes. Closing the app always finishes an active recording.
 - Free disk space is checked before and during the session. If space runs low or a write fails, the error is announced and recording stops.
 - Recording keeps music and voice aligned even when the interface is busy: if the recorder tick runs late, silence is not inserted ahead of the audio buffers already queued, and the microphone does not lose frames when its buffers are smaller than the music ones. The recording matches the real session duration logged in the CSV.
 
-> **Validation note:** recording has been tested with the automated suite and one short real session. Longer sessions (1–2 hours), different microphones and rates, device switching and screen reader use should be validated before treating it as stable. See section 9.3 of the report.
+> **Validation note:** recording has been tested with the automated suite and one short real session. MP3 is available as an option but still needs long real-world tests. Longer sessions (1–2 hours) in both formats, different microphones and rates, device switching and screen reader use should be validated before treating it as stable. See section 9.3 of the report.
 
 - Use **Session > Open recordings folder** (also available in Settings) to open the destination folder. The default folder is `~/LaraRadio/gravacoes`.
 

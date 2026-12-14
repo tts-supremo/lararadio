@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>708</width>
-    <height>752</height>
+    <height>802</height>
    </rect>
   </property>
   <property name="styleSheet">
@@ -20,7 +20,7 @@
    <property name="geometry">
     <rect>
      <x>470</x>
-     <y>710</y>
+     <y>760</y>
      <width>221</width>
      <height>32</height>
     </rect>
@@ -398,7 +398,7 @@
      <x>10</x>
      <y>460</y>
      <width>681</width>
-     <height>210</height>
+     <height>260</height>
     </rect>
    </property>
    <property name="title">
@@ -452,7 +452,7 @@
      <string>Pasta das gravações</string>
     </property>
     <property name="accessibleDescription">
-     <string>Pasta onde os arquivos WAV e o log CSV da sessão serão salvos.</string>
+     <string>Pasta onde os arquivos de áudio e o log CSV da sessão serão salvos.</string>
     </property>
    </widget>
    <widget class="QPushButton" name="btn_searchRecordingPath">
@@ -543,6 +543,70 @@
     </property>
     <property name="accessibleDescription">
      <string>Mono ou estéreo.</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label_format">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>200</y>
+      <width>180</width>
+      <height>18</height>
+     </rect>
+    </property>
+    <property name="buddy">
+     <cstring>recording_format</cstring>
+    </property>
+    <property name="text">
+     <string>Formato</string>
+    </property>
+   </widget>
+   <widget class="QComboBox" name="recording_format">
+    <property name="geometry">
+     <rect>
+      <x>10</x>
+      <y>220</y>
+      <width>121</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="accessibleName">
+     <string>Formato da gravação</string>
+    </property>
+    <property name="accessibleDescription">
+     <string>WAV grava sem perdas; MP3 ocupa menos espaço e é um formato com perdas.</string>
+    </property>
+   </widget>
+   <widget class="QLabel" name="label_mp3Bitrate">
+    <property name="geometry">
+     <rect>
+      <x>160</x>
+      <y>200</y>
+      <width>140</width>
+      <height>18</height>
+     </rect>
+    </property>
+    <property name="buddy">
+     <cstring>recording_mp3Bitrate</cstring>
+    </property>
+    <property name="text">
+     <string>Qualidade MP3</string>
+    </property>
+   </widget>
+   <widget class="QComboBox" name="recording_mp3Bitrate">
+    <property name="geometry">
+     <rect>
+      <x>160</x>
+      <y>220</y>
+      <width>121</width>
+      <height>28</height>
+     </rect>
+    </property>
+    <property name="accessibleName">
+     <string>Qualidade do MP3</string>
+    </property>
+    <property name="accessibleDescription">
+     <string>Bitrate do arquivo MP3. 192 kbps é o padrão recomendado para gravações de rádio.</string>
     </property>
    </widget>
    <widget class="QLabel" name="label_split">
@@ -734,7 +798,7 @@
    <property name="geometry">
     <rect>
      <x>10</x>
-     <y>682</y>
+     <y>732</y>
      <width>431</width>
      <height>18</height>
     </rect>

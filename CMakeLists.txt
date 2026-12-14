@@ -44,6 +44,8 @@ project(appLaraRadio VERSION ${PROJECT_VERSION} LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick Widgets Multimedia MultimediaWidgets)
+find_path(LAME_INCLUDE_DIR lame/lame.h REQUIRED)
+find_library(LAME_LIBRARY mp3lame REQUIRED)
 set(QT_USE_QTMULTIMEDIA TRUE)
 set(QT_USE_QTMULTIMEDIAWIDGETS TRUE)
 set(QT_DEBUG_PLUGINS TRUE)
@@ -99,6 +101,7 @@ set_target_properties(appLaraRadio PROPERTIES
 
 target_sources(appLaraRadio PRIVATE ${RESOURCE_FILES})
 
+target_include_directories(appLaraRadio PRIVATE ${LAME_INCLUDE_DIR})
 target_link_libraries(appLaraRadio
     PRIVATE
     Qt6::Quick
@@ -106,6 +109,7 @@ target_link_libraries(appLaraRadio
     Qt6::Multimedia
     Qt6::MultimediaWidgets
     tag
+    ${LAME_LIBRARY}
 )
 
 include(GNUInstallDirs)
